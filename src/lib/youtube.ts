@@ -1,0 +1,11 @@
+import catalog from './youtube-catalog.json';
+import type {Content,Video,Series} from './content';
+export function formatDuration(value:string|null){const m=value?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);if(!m)return '';const h=Number(m[1]||0),min=Number(m[2]||0),s=Number(m[3]||0);return h?`${h}:${String(min).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${min}:${String(s).padStart(2,'0')}`;}
+export function chooseFeaturedVideo(videos:Video[]):Video|undefined {return [...videos].filter(v=>v.format==='video'||v.format==='podcast').sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt))[0];}
+export function channelContent():Content{
+ const unfiltered:Series={slug:'tech-unfiltered',title:'Tech Unfiltered',kind:'show',description:'Explore Tech Unfiltered episodes from Techknowscraft.',art:'https://i.ytimg.com/vi/frLIkHZuERo/hqdefault.jpg'};
+ const videos:Video[]=catalog.videos.map(v=>({slug:`youtube-${v.youtubeId}`,youtubeId:v.youtubeId,title:v.title.replace(/techknows+craft/gi,'Techknowscraft'),description:v.description.replace(/techknows+craft/gi,'Techknowscraft'),art:v.art||`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`,duration:formatDuration(v.duration),publishedAt:v.publishedAt,format:v.format,category:v.format==='short'?'Shorts':v.format==='unclassified'?'Clips':'Videos',...(/Tech Unfiltered/i.test(v.title)?{show:unfiltered}:{})})).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt));
+ const featured=chooseFeaturedVideo(videos);if(featured)featured.featured=true;
+ return {demo:false,videos,shows:[unfiltered],podcasts:[],people:[],categories:[...new Set(videos.map(v=>v.category))],settings:{youtubeUrl:catalog.channelUrl}};
+}
+export function mergeChannelContent(cms:Content):Content{const channel=channelContent();const ids=new Set(cms.videos.map(v=>v.youtubeId).filter(Boolean));const slugs=new Set(cms.videos.map(v=>v.slug));return {...cms,settings:{...channel.settings,...cms.settings},videos:[...cms.videos,...channel.videos.filter(v=>!ids.has(v.youtubeId)&&!slugs.has(v.slug))].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)),shows:[...cms.shows,...channel.shows.filter(s=>!cms.shows.some(x=>x.slug===s.slug))],categories:[...new Set([...cms.categories,...channel.categories])]};}

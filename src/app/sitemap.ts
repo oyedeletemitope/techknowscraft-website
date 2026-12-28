@@ -1,0 +1,2 @@
+import {getContent} from '@/lib/content';
+export default async function sitemap(){const base=process.env.NEXT_PUBLIC_SITE_URL;if(!base)return [];const c=await getContent();if(c.demo)return [];return ['','/videos','/shorts','/shows','/podcasts','/about','/partner','/contact',...c.videos.map(v=>`/videos/${v.slug}`),...c.shows.map(s=>`/shows/${s.slug}`),...c.podcasts.map(s=>`/podcasts/${s.slug}`),...c.people.map(p=>`/guests/${p.slug}`)].map(path=>({url:base+path}));}

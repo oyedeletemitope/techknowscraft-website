@@ -1,0 +1,6 @@
+'use client';
+import Link from 'next/link';
+import {usePathname} from 'next/navigation';
+import {useState} from 'react';
+import {Search,Menu,X,ArrowUpRight} from 'lucide-react';
+export function Header({youtubeUrl,logo}:{youtubeUrl?:string;logo?:string}){const [open,setOpen]=useState(false);const path=usePathname();return <header><div className="header-inner"><Link href="/" className="brand" aria-label="Techknowscraft home"><img src={logo||'/logo.png'} alt="Techknowscraft" width="160" height="60"/></Link><nav className={open?'open':''} aria-label="Main navigation">{['Home','Videos','Shorts','Shows','Podcasts','About'].map(n=><Link key={n} className={path===(n==='Home'?'/':`/${n.toLowerCase()}`)?'current':''} href={n==='Home'?'/':`/${n.toLowerCase()}`} onClick={()=>setOpen(false)}>{n}</Link>)}</nav><div className="header-actions"><Link href="/search" aria-label="Search" className="icon-button"><Search size={21}/></Link><Link className="partner-link" href="/partner">Partner with us <ArrowUpRight size={16}/></Link>{youtubeUrl&&<a className="button small" href={youtubeUrl} target="_blank" rel="noreferrer">Subscribe</a>}<button className="menu icon-button" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div></div></header>}

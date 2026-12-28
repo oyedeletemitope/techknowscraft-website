@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {demoContent,filterVideos,youtubeId} from '../src/lib/content';
+import {validateInquiry} from '../src/lib/inquiry';
+test('search covers descriptions, shows, categories and guests',()=>{assert.equal(filterVideos(demoContent.videos,'Guest spotlight').length,1);assert.ok(filterVideos(demoContent.videos,'weekly download').length>0);assert.ok(filterVideos(demoContent.videos,'possibilities').length>0);assert.equal(filterVideos(demoContent.videos,'absentword').length,0)});
+test('filters combine rather than replace one another',()=>{const result=filterVideos(demoContent.videos,'','Tech News','short');assert.equal(result.length,1);assert.equal(result[0].slug,'demo-8')});
+test('YouTube URLs reject lookalike domains and unsupported protocols',()=>{assert.equal(youtubeId('https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ'),null);assert.equal(youtubeId('javascript:alert(1)'),null);assert.equal(youtubeId('https://www.youtube.com/shorts/dQw4w9WgXcQ'),'dQw4w9WgXcQ');assert.equal(youtubeId('https://youtu.be/dQw4w9WgXcQ'),'dQw4w9WgXcQ')});
+test('form rejects invalid and excessively large inputs',()=>{assert.ok(validateInquiry({}).error);assert.ok(validateInquiry({name:'A',company:'X',email:'bad',interest:'test',message:'short'}).error);assert.ok(validateInquiry({name:'Editor',company:'Example',email:'person@example.com',interest:'Sponsored series',message:'A proposed creative collaboration.'}).data)});

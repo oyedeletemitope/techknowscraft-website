@@ -1,0 +1,63 @@
+{
+  "name": "techknowscraft-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "studio": "sanity dev",
+    "build:worker": "vite build",
+    "deploy": "vinext-cloudflare deploy",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json",
+    "test:browser": "node tests/browser.mjs",
+    "lint": "eslint src sanity *.ts --no-warn-ignored",
+    "build:studio": "sanity build dist-studio -y",
+    "sync:youtube": "node --env-file-if-exists=.env.local scripts/sync-youtube.mjs"
+  },
+  "dependencies": {
+    "@sanity/client": "latest",
+    "lucide-react": "^0.468.0",
+    "next": "latest",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-server-dom-webpack": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.3",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vinext/cloudflare": "^1.5.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "node": "^24.24.0",
+    "sanity": "latest",
+    "styled-components": "^6.7.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vinext": "latest",
+    "vite": "^8.4.4",
+    "wrangler": "latest"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "overrides": {
+    "js-yaml@>=3 <3.15.2": "3.15.2",
+    "minimatch@>=7 <11.0.8": "11.0.19",
+    "smol-toml": "1.9.1",
+    "fflate": "0.7.5"
+  }
+}

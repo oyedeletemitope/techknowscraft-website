@@ -1,0 +1,1 @@
+Poppins is distributed under the SIL Open Font License 1.1. Source and license: https://github.com/google/fonts/tree/main/ofl/poppins . The bundled regular face is used with browser-synthesized bold weights.

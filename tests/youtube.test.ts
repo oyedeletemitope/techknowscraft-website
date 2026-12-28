@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {channelContent,formatDuration,mergeChannelContent,chooseFeaturedVideo} from '../src/lib/youtube';
+import {youtubeId} from '../src/lib/content';
+test('verified channel catalog replaces fictional programming',()=>{const c=channelContent();assert.equal(c.demo,false);assert.ok(c.videos.length>=56);assert.ok(c.videos.filter(v=>v.format==='short').length>=45);assert.ok(c.videos.every(v=>v.youtubeId&&youtubeId(v.youtubeId)));assert.ok(!c.videos.some(v=>v.slug.startsWith('demo-')));assert.equal(c.settings.youtubeUrl,'https://www.youtube.com/@TechKnowsCraft');assert.equal(c.people.length,0)});
+test('duration supports Shorts, long-form and hours',()=>{assert.equal(formatDuration('PT1M4S'),'1:04');assert.equal(formatDuration('PT26M21S'),'26:21');assert.equal(formatDuration('PT1H2M3S'),'1:02:03');assert.equal(formatDuration(null),'')});
+test('CMS overrides imported videos without duplicates',()=>{const c=channelContent();const original=c.videos[0];const merged=mergeChannelContent({...c,videos:[{...original,title:'Editorial title'}]});assert.equal(merged.videos.length,c.videos.length);assert.equal(merged.videos.find(v=>v.youtubeId===original.youtubeId)?.title,'Editorial title')});
+
+test('newest full episode becomes the hero even when Shorts are newer',()=>{const videos=channelContent().videos;const previous=chooseFeaturedVideo(videos)!;const interview={...previous,slug:'new-interview',publishedAt:'2030-01-01T10:00:00Z',featured:false};const short={...interview,slug:'new-short',format:'short',publishedAt:'2030-01-02T10:00:00Z'};assert.equal(chooseFeaturedVideo([...videos,interview,short])?.slug,'new-interview');});

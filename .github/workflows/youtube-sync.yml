@@ -1,0 +1,51 @@
+name: Refresh YouTube catalog
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: youtube-catalog-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    # Enable only after the repository, API key and Cloudflare Git deployment are configured.
+    if: vars.YOUTUBE_SYNC_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Fetch channel changes
+        run: npm run sync:youtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_SHORTS_PLAYLIST_ID: ${{ vars.YOUTUBE_SHORTS_PLAYLIST_ID }}
+      - name: Detect changes
+        id: catalog
+        run: |
+          if git diff --quiet -- src/lib/youtube-catalog.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate update
+        if: steps.catalog.outputs.changed == 'true'
+        run: npm run typecheck && npm test && npm run build:worker
+      - name: Commit catalog for Cloudflare Git deployment
+        if: steps.catalog.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/youtube-catalog.json
+          git commit -m "Update YouTube catalog"
+          git push

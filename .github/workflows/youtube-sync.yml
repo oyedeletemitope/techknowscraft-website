@@ -1,7 +1,8 @@
 name: Refresh YouTube catalog
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    # Evaluate daily; the cadence gate performs the sync on alternating UTC dates.
+    - cron: '7 6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,19 +19,34 @@ jobs:
       run:
         working-directory: .
     steps:
+      - name: Check two-day cadence
+        id: cadence
+        env:
+          RUN_EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$RUN_EVENT" = "workflow_dispatch" ] || [ "$(( $(date -u +%s) / 86400 % 2 ))" -eq 0 ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.cadence.outputs.due == 'true'
       - uses: actions/setup-node@v4
+        if: steps.cadence.outputs.due == 'true'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+        if: steps.cadence.outputs.due == 'true'
       - name: Fetch channel changes
+        if: steps.cadence.outputs.due == 'true'
         run: npm run sync:youtube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YOUTUBE_SHORTS_PLAYLIST_ID: ${{ vars.YOUTUBE_SHORTS_PLAYLIST_ID }}
       - name: Detect changes
+        if: steps.cadence.outputs.due == 'true'
         id: catalog
         run: |
           if git diff --quiet -- src/lib/youtube-catalog.json; then

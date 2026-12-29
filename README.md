@@ -16,4 +16,6 @@ To refresh: enable YouTube Data API v3 in Google Cloud, configure a restricted Y
 
 Contact email delivery is prepared for Resend with no additional SDK dependency. It defaults to disabled. See RESEND_SETUP.md for server-only settings, account-owner testing before domain verification, and production activation.
 
-Automatic video updates are prepared in the repository-root .github/workflows/youtube-sync.yml, checking every 30 minutes when enabled. The current workspace has no Git remote/API key, so the schedule is not active. See YOUTUBE_SYNC.md for activation, deployment, Shorts classification and failure behavior. The homepage automatically chooses the newest full episode by publication date.
+Automatic video updates are prepared in the repository-root .github/workflows/youtube-sync.yml, syncing every two days when enabled. The workflow uses the GitHub YOUTUBE_API_KEY secret and is enabled by the YOUTUBE_SYNC_ENABLED repository variable. See YOUTUBE_SYNC.md for activation, deployment, Shorts classification and failure behavior. The homepage automatically chooses the newest full episode by publication date.
+
+Schedule update: automatic YouTube syncing runs on alternating UTC dates at 06:07 UTC (07:07 in Lagos). A lightweight daily cadence gate skips all install/API/build steps on off-days, avoiding the month-boundary issue of a day-of-month cron. Manual Run workflow always bypasses the cadence gate. The first live refresh succeeded; the GitHub repository and YouTube secret are now configured.
